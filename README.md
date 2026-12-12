@@ -17,7 +17,7 @@ A minimal **Retrieval-Augmented Generation** app for learning. Ask coffee questi
 | Layer      | Tech                                          |
 |------------|-----------------------------------------------|
 | Frontend   | Next.js 15 + TypeScript (`frontend/`)         |
-| Backend    | FastAPI + LangChain (`backend/`)              |
+| Backend    | FastAPI + LangChain (`backend/`), managed with [uv](https://docs.astral.sh/uv/) |
 | Vector DB  | Qdrant                                        |
 | AI         | OpenAI embeddings + chat                      |
 | Infra      | Docker Compose                                |
@@ -30,6 +30,8 @@ coffee-ai-rag/
 ├── .env.example
 ├── data/                     ← put the PDFs here
 ├── backend/
+│   ├── pyproject.toml        ← Python dependencies (uv)
+│   ├── uv.lock               ← exact pinned versions
 │   ├── app/rag.py            ← the whole RAG pipeline (start reading here)
 │   └── app/main.py           ← FastAPI endpoints
 └── frontend/
@@ -139,15 +141,27 @@ Changing the embedding model requires `docker compose down -v` + re-ingest: vect
 
 ## Running without Docker (optional)
 
+Requires [uv](https://docs.astral.sh/uv/getting-started/installation/) (`curl -LsSf https://astral.sh/uv/install.sh | sh`).
+
 ```bash
 docker compose up qdrant -d
 
 cd backend
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+uv sync                       # creates .venv and installs the locked deps
 export OPENAI_API_KEY=sk-... DATA_DIR=../data
-uvicorn app.main:app --reload
+uv run uvicorn app.main:app --reload
 
 cd ../frontend
 npm install && npm run dev
 ```
+
+### Managing Python dependencies
+
+```bash
+cd backend
+uv add <package>       # add a dependency (updates pyproject.toml + uv.lock)
+uv remove <package>    # remove a dependency
+uv lock --upgrade      # upgrade all deps within the allowed ranges
+```
+
+Commit both `pyproject.toml` and `uv.lock`. The Docker image installs with `uv sync --locked`, so the build fails if the lockfile is out of date.

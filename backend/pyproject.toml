@@ -1,0 +1,20 @@
+[project]
+name = "coffee-rag-backend"
+version = "0.1.0"
+description = "FastAPI + LangChain RAG backend for Coffee RAG"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "langchain-community>=0.3",
+    "langchain-core>=0.3",
+    "langchain-openai>=0.3",
+    "langchain-qdrant>=0.2",
+    "langchain-text-splitters>=0.3",
+    "pypdf>=5.0",
+    "qdrant-client>=1.12",
+    "uvicorn[standard]>=0.30",
+]
+
+[tool.uv]
+# App, not a library: install only the dependencies, not the project itself.
+package = false
